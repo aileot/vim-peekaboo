@@ -27,6 +27,7 @@ set cpo&vim
 let s:default_delay = 0
 let s:default_window = 'vertical botright 30new'
 let s:default_compact = 0
+let s:default_undobreak = 0
 
 let s:QUOTE  = '"'
 let s:REPLAY = '@'
@@ -134,7 +135,9 @@ function! s:feed(count, mode, reg, rest)
     call feedkeys('"'.a:reg, 'n')
     call feedkeys(a:rest)
   elseif a:mode ==# s:CTRL_R
-    call feedkeys("\<c-r>".a:reg, 'n')
+    let should_undobreak = get(g:, 'peekaboo_undobreak', s:default_undobreak)
+    let undo_break = should_undobreak ? "\<C-g>u" : ''
+    call feedkeys("\<c-r>".a:reg . undo_break, 'n')
   else
     call feedkeys('@'.a:reg, 'n')
   endif
